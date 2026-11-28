@@ -30,8 +30,8 @@ Projet du module **Dev Web**. Nous avons choisi le thème 3 : **location de mat�
 ### 1. Cloner le dépôt
 
 ```bash
-git clone <url-du-depot>
-cd techlan
+git clone https://github.com/Zozooooo737/TechLan.git
+cd TechLan
 ```
 
 ### 2. Démarrer la base de données
