@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: techlan-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: techlan
+      POSTGRES_USER: techlan
+      POSTGRES_PASSWORD: techlan
+    ports:
+      - "5432:5432"
+    volumes:
+      - techlan_data:/var/lib/postgresql/data
+
+volumes:
+  techlan_data:

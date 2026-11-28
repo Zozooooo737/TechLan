@@ -1,0 +1,14 @@
+CLAUDE.md
+docs/
+.claude/
+.vscode/
+
+node_modules/
+dist/
+
+.env
+.env.local
+
+*.log
+.DS_Store
+Thumbs.db
