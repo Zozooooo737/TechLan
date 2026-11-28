@@ -13,8 +13,122 @@ body {
   background: #f5f7fa;
 }
 
+a {
+  color: #2563eb;
+}
+
 .container {
   max-width: 1100px;
   margin: 0 auto;
   padding: 1.5rem 1rem;
+}
+
+/* Barre de navigation */
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #1f2933;
+}
+
+.navbar a {
+  color: #e4e7eb;
+  text-decoration: none;
+}
+
+.navbar a:hover {
+  color: #ffffff;
+}
+
+.navbar .logo {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.navbar .liens,
+.navbar .compte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navbar .compte {
+  margin-left: auto;
+}
+
+/* Cartes et formulaires */
+.carte {
+  background: #ffffff;
+  border: 1px solid #e4e7eb;
+  border-radius: 8px;
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.formulaire,
+.page-centree {
+  max-width: 450px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.formulaire form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 500;
+}
+
+input,
+select,
+textarea {
+  padding: 0.5rem;
+  border: 1px solid #cbd2d9;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: normal;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  background: #2563eb;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+button:disabled {
+  background: #9aa5b1;
+  cursor: not-allowed;
+}
+
+/* Messages */
+.erreur {
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  background: #fde8e8;
+  color: #9b1c1c;
+}
+
+.succes {
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  background: #def7ec;
+  color: #03543f;
 }
