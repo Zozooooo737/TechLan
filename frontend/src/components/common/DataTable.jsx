@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import './DataTable.css';
 
-// Tableau générique : colonnes configurables, recherche et actions par ligne
-function DataTable({ colonnes, donnees, actions, recherche }) {
+// Tableau générique : colonnes configurables, recherche, pagination et actions par ligne
+function DataTable({ colonnes, donnees, actions, recherche, parPage = 10 }) {
   const [texte, setTexte] = useState('');
+  const [page, setPage] = useState(1);
 
   // Filtre des lignes selon le texte recherché
   const texteMin = texte.trim().toLowerCase();
@@ -12,6 +13,18 @@ function DataTable({ colonnes, donnees, actions, recherche }) {
     lignesFiltrees = donnees.filter((ligne) =>
       recherche.some((cle) => String(ligne[cle] ?? '').toLowerCase().includes(texteMin))
     );
+  }
+
+  // Découpage des lignes de la page courante
+  const nbPages = Math.max(1, Math.ceil(lignesFiltrees.length / parPage));
+  const pageCourante = Math.min(page, nbPages);
+  const debut = (pageCourante - 1) * parPage;
+  const lignesPage = lignesFiltrees.slice(debut, debut + parPage);
+
+  // Nouvelle recherche : retour à la page 1
+  function changerTexte(event) {
+    setTexte(event.target.value);
+    setPage(1);
   }
 
   // Tableau vide
@@ -28,7 +41,7 @@ function DataTable({ colonnes, donnees, actions, recherche }) {
           className="datatable-recherche"
           placeholder="Rechercher..."
           value={texte}
-          onChange={(event) => setTexte(event.target.value)}
+          onChange={changerTexte}
         />
       )}
 
@@ -49,7 +62,7 @@ function DataTable({ colonnes, donnees, actions, recherche }) {
 
           {/* Une ligne par élément */}
           <tbody>
-            {lignesFiltrees.map((ligne) => (
+            {lignesPage.map((ligne) => (
               <tr key={ligne.id}>
                 {colonnes.map((colonne) => (
                   <td key={colonne.cle}>
@@ -61,6 +74,21 @@ function DataTable({ colonnes, donnees, actions, recherche }) {
             ))}
           </tbody>
         </table>
+      )}
+
+      {/* Pagination */}
+      {nbPages > 1 && (
+        <div className="datatable-pagination">
+          <button onClick={() => setPage(pageCourante - 1)} disabled={pageCourante === 1}>
+            Précédent
+          </button>
+          <span>
+            Page {pageCourante} / {nbPages}
+          </span>
+          <button onClick={() => setPage(pageCourante + 1)} disabled={pageCourante === nbPages}>
+            Suivant
+          </button>
+        </div>
       )}
     </div>
   );
