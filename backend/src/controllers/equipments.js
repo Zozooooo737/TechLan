@@ -84,4 +84,31 @@ async function getById(req, res) {
   res.json({ equipment: donnees });
 }
 
-module.exports = { getAll, getById };
+// Ajout d'un matériel
+async function create(req, res) {
+  const { nom, categorie, description, stock, enMaintenance, photo } = req.body;
+  const equipment = await Equipment.create({
+    nom,
+    categorie,
+    description,
+    stock,
+    enMaintenance: enMaintenance || 0,
+    photo: photo || null,
+  });
+  res.status(201).json({ equipment });
+}
+
+// Modification d'un matériel
+async function update(req, res) {
+  const equipment = await Equipment.findByPk(req.params.id);
+  if (!equipment) {
+    return res.status(404).json({ message: 'Matériel introuvable' });
+  }
+
+  // Stock et maintenance exclus : route dédiée
+  const { nom, categorie, description, photo } = req.body;
+  await equipment.update({ nom, categorie, description, photo: photo || null });
+  res.json({ equipment });
+}
+
+module.exports = { getAll, getById, create, update };
