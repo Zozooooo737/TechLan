@@ -1,6 +1,6 @@
 const { Op } = require('sequelize');
-const { Equipment, Reservation } = require('../models');
-const { getDisponible } = require('../services/availability');
+const { sequelize, Equipment, Reservation } = require('../models');
+const { getDisponible, getPicFutur } = require('../services/availability');
 const { aujourdhui, nbJours } = require('../utils/dates');
 const { creerErreur } = require('../middlewares/errorHandler');
 
@@ -134,4 +134,51 @@ async function remove(req, res) {
   res.status(204).end();
 }
 
-module.exports = { getAll, getById, create, update, remove };
+// Occupation future d'un matériel
+async function getOccupation(req, res) {
+  const equipment = await Equipment.findByPk(req.params.id);
+  if (!equipment) {
+    return res.status(404).json({ message: 'Matériel introuvable' });
+  }
+
+  const capacite = equipment.stock - equipment.enMaintenance;
+  const picFutur = await getPicFutur(equipment.id);
+  res.json({ capacite, picFutur, reductionMax: Math.max(0, capacite - picFutur) });
+}
+
+// Ajustement du stock et de la maintenance
+async function updateStock(req, res) {
+  const { stock, enMaintenance } = req.body;
+  if (enMaintenance > stock) {
+    return res.status(400).json({ message: 'Le nombre en maintenance ne peut pas dépasser le stock' });
+  }
+
+  const t = await sequelize.transaction();
+  try {
+    // Verrouillage du matériel
+    const equipment = await Equipment.findByPk(req.params.id, { lock: t.LOCK.UPDATE, transaction: t });
+    if (!equipment) {
+      await t.rollback();
+      return res.status(404).json({ message: 'Matériel introuvable' });
+    }
+
+    // Les exemplaires réservés ne peuvent pas être retirés
+    const picFutur = await getPicFutur(equipment.id, { transaction: t });
+    if (stock - enMaintenance < picFutur) {
+      await t.rollback();
+      return res.status(409).json({
+        message: `Impossible : ${picFutur} exemplaire(s) sont déjà réservés sur une même journée à venir`,
+        picFutur,
+      });
+    }
+
+    await equipment.update({ stock, enMaintenance }, { transaction: t });
+    await t.commit();
+    res.json({ equipment });
+  } catch (err) {
+    await t.rollback();
+    throw err;
+  }
+}
+
+module.exports = { getAll, getById, create, update, remove, getOccupation, updateStock };

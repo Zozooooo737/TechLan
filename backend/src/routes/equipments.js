@@ -71,4 +71,26 @@ router.delete(
   equipmentsController.remove
 );
 
+// GET /api/equipments/:id/occupation
+router.get(
+  '/:id/occupation',
+  authenticate,
+  requireRole('admin'),
+  param('id').isInt().withMessage('Identifiant invalide'),
+  validate,
+  equipmentsController.getOccupation
+);
+
+// PATCH /api/equipments/:id/stock
+router.patch(
+  '/:id/stock',
+  authenticate,
+  requireRole('admin'),
+  param('id').isInt().withMessage('Identifiant invalide'),
+  body('stock').isInt({ min: 0 }).withMessage('Le stock doit être un entier positif').toInt(),
+  body('enMaintenance').isInt({ min: 0 }).withMessage('La maintenance doit être un entier positif').toInt(),
+  validate,
+  equipmentsController.updateStock
+);
+
 module.exports = router;
