@@ -1,10 +1,22 @@
 const express = require('express');
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
 const validate = require('../middlewares/validate');
 const { authenticate } = require('../middlewares/auth');
 const reservationsController = require('../controllers/reservations');
 
 const router = express.Router();
+
+// GET /api/reservations
+router.get('/', authenticate, reservationsController.getAll);
+
+// GET /api/reservations/:id
+router.get(
+  '/:id',
+  authenticate,
+  param('id').isInt().withMessage('Identifiant invalide'),
+  validate,
+  reservationsController.getById
+);
 
 // POST /api/reservations
 router.post(

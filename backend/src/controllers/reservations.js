@@ -1,8 +1,52 @@
 const { Op } = require('sequelize');
-const { sequelize, Equipment, Event, Reservation } = require('../models');
+const { sequelize, User, Equipment, Event, Reservation } = require('../models');
 const { getDisponible } = require('../services/availability');
 const { aujourdhui, nbJours } = require('../utils/dates');
 const { creerErreur } = require('../middlewares/errorHandler');
+
+// Données jointes à chaque réservation
+const inclusions = [
+  { model: Equipment, paranoid: false },
+  { model: Event },
+  { model: User, attributes: ['id', 'nom', 'prenom', 'email'] },
+];
+
+// Liste des réservations
+async function getAll(req, res) {
+  const where = {};
+
+  // Toutes les réservations : admin uniquement
+  if (req.query.all === 'true') {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Accès refusé' });
+    }
+  } else {
+    where.userId = req.user.id;
+  }
+
+  const reservations = await Reservation.findAll({
+    where,
+    include: inclusions,
+    order: [['dateDebut', 'ASC'], ['id', 'ASC']],
+  });
+  res.json({ reservations });
+}
+
+// Détail d'une réservation
+async function getById(req, res) {
+  const where = { id: req.params.id };
+
+  // Propriétaire ou admin
+  if (req.user.role !== 'admin') {
+    where.userId = req.user.id;
+  }
+
+  const reservation = await Reservation.findOne({ where, include: inclusions });
+  if (!reservation) {
+    return res.status(404).json({ message: 'Réservation introuvable' });
+  }
+  res.json({ reservation });
+}
 
 // Validation du panier
 async function create(req, res) {
@@ -114,4 +158,4 @@ async function create(req, res) {
   res.status(201).json({ reservations });
 }
 
-module.exports = { create };
+module.exports = { getAll, getById, create };
