@@ -158,4 +158,36 @@ async function create(req, res) {
   res.status(201).json({ reservations });
 }
 
-module.exports = { getAll, getById, create };
+// Annulation d'une réservation
+async function cancel(req, res) {
+  const where = { id: req.params.id };
+
+  // Propriétaire ou admin
+  if (req.user.role !== 'admin') {
+    where.userId = req.user.id;
+  }
+
+  const reservation = await Reservation.findOne({ where, include: inclusions });
+  if (!reservation) {
+    return res.status(404).json({ message: 'Réservation introuvable' });
+  }
+  if (reservation.statut === 'annulee') {
+    return res.status(409).json({ message: 'Cette réservation est déjà annulée' });
+  }
+
+  // User : seulement avant le début
+  const jour = aujourdhui();
+  if (req.user.role !== 'admin' && reservation.dateDebut <= jour) {
+    return res.status(409).json({ message: 'Une réservation commencée ne peut plus être annulée' });
+  }
+
+  // Admin : pas une réservation terminée
+  if (req.user.role === 'admin' && reservation.dateFin < jour) {
+    return res.status(409).json({ message: 'Une réservation terminée ne peut pas être annulée' });
+  }
+
+  await reservation.update({ statut: 'annulee' });
+  res.json({ reservation });
+}
+
+module.exports = { getAll, getById, create, cancel };

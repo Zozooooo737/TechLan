@@ -32,4 +32,13 @@ router.post(
   reservationsController.create
 );
 
+// PATCH /api/reservations/:id/cancel
+router.patch(
+  '/:id/cancel',
+  authenticate,
+  param('id').isInt().withMessage('Identifiant invalide'),
+  validate,
+  reservationsController.cancel
+);
+
 module.exports = router;
