@@ -1,7 +1,28 @@
 const express = require('express');
+const { param, query } = require('express-validator');
+const validate = require('../middlewares/validate');
+const equipmentsController = require('../controllers/equipments');
 
 const router = express.Router();
 
-// TODO (B) : routes /api/equipments, voir CLAUDE.md
+const CATEGORIES = ['pc', 'souris', 'clavier', 'casque', 'ecran', 'console', 'reseau'];
+
+// GET /api/equipments
+router.get(
+  '/',
+  query('categorie').optional().isIn(CATEGORIES).withMessage('Catégorie invalide'),
+  query('page').optional().isInt({ min: 1 }).withMessage('Page invalide'),
+  query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limite invalide'),
+  validate,
+  equipmentsController.getAll
+);
+
+// GET /api/equipments/:id
+router.get(
+  '/:id',
+  param('id').isInt().withMessage('Identifiant invalide'),
+  validate,
+  equipmentsController.getById
+);
 
 module.exports = router;
