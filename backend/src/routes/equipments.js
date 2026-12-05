@@ -61,4 +61,14 @@ router.put(
   equipmentsController.update
 );
 
+// DELETE /api/equipments/:id
+router.delete(
+  '/:id',
+  authenticate,
+  requireRole('admin'),
+  param('id').isInt().withMessage('Identifiant invalide'),
+  validate,
+  equipmentsController.remove
+);
+
 module.exports = router;

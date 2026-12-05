@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Equipment } = require('../models');
+const { Equipment, Reservation } = require('../models');
 const { getDisponible } = require('../services/availability');
 const { aujourdhui, nbJours } = require('../utils/dates');
 const { creerErreur } = require('../middlewares/errorHandler');
@@ -111,4 +111,27 @@ async function update(req, res) {
   res.json({ equipment });
 }
 
-module.exports = { getAll, getById, create, update };
+// Suppression logique d'un matériel
+async function remove(req, res) {
+  const equipment = await Equipment.findByPk(req.params.id);
+  if (!equipment) {
+    return res.status(404).json({ message: 'Matériel introuvable' });
+  }
+
+  // Refus s'il reste des réservations confirmées à venir
+  const nbAVenir = await Reservation.count({
+    where: {
+      equipmentId: equipment.id,
+      statut: 'confirmee',
+      dateFin: { [Op.gte]: aujourdhui() },
+    },
+  });
+  if (nbAVenir > 0) {
+    return res.status(409).json({ message: 'Ce matériel a encore des réservations à venir' });
+  }
+
+  await equipment.destroy();
+  res.status(204).end();
+}
+
+module.exports = { getAll, getById, create, update, remove };
