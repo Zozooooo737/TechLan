@@ -1,0 +1,28 @@
+/* Badge de statut */
+.statut {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.statut-confirmee {
+  background: #e1effe;
+  color: #1e429f;
+}
+
+.statut-en_cours {
+  background: #def7ec;
+  color: #03543f;
+}
+
+.statut-terminee {
+  background: #f0f2f5;
+  color: #616e7c;
+}
+
+.statut-annulee {
+  background: #fde8e8;
+  color: #9b1c1c;
+}
