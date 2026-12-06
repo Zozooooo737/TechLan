@@ -70,7 +70,7 @@ function AdminEvents() {
     setErreur('');
     setMessage('');
     try {
-      await api.patch(`/events/${event.id}/annuler`);
+      await api.patch(`/events/${event.id}/cancel`);
       setMessage('Event annulé.');
       setConfirmation(null);
       await chargerEvents();

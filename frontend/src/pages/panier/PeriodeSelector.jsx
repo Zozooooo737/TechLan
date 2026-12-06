@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import api, { messageErreur } from '../../api/client';
+import { AuthContext } from '../../context/AuthContext';
 import { CartContext } from '../../context/CartContext';
 
 function normaliserDateInput(valeur) {
@@ -9,6 +10,7 @@ function normaliserDateInput(valeur) {
 
 function PeriodeSelector() {
   const { periode, setPeriode } = useContext(CartContext);
+  const { user, chargement } = useContext(AuthContext);
 
   const [events, setEvents] = useState([]);
   const [chargementEvents, setChargementEvents] = useState(true);
@@ -27,6 +29,15 @@ function PeriodeSelector() {
   const [erreur, setErreur] = useState('');
 
   useEffect(() => {
+    // Pas d'events à charger pour un visiteur
+    if (chargement) return;
+    if (!user) {
+      setEvents([]);
+      setErreurEvents('');
+      setChargementEvents(false);
+      return;
+    }
+
     let actif = true;
     setChargementEvents(true);
     setErreurEvents('');
@@ -55,7 +66,7 @@ function PeriodeSelector() {
     return () => {
       actif = false;
     };
-  }, []);
+  }, [user, chargement]);
 
   useEffect(() => {
     setSelectedEventId(periode?.eventId ? String(periode.eventId) : '');
