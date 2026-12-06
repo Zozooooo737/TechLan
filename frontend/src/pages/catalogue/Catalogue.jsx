@@ -4,23 +4,8 @@ import api, { messageErreur } from '../../api/client';
 import { AuthContext } from '../../context/AuthContext';
 import { CartContext } from '../../context/CartContext';
 import PeriodeSelector from '../panier/PeriodeSelector';
+import { CATEGORIES, libelleCategorie } from './categories';
 import './Catalogue.css';
-
-const CATEGORIES = [
-  { valeur: 'pc', libelle: 'PC' },
-  { valeur: 'souris', libelle: 'Souris' },
-  { valeur: 'clavier', libelle: 'Clavier' },
-  { valeur: 'casque', libelle: 'Casque' },
-  { valeur: 'ecran', libelle: 'Écran' },
-  { valeur: 'console', libelle: 'Console' },
-  { valeur: 'reseau', libelle: 'Réseau' },
-];
-
-// Libellé affiché d'une catégorie
-function libelleCategorie(valeur) {
-  const categorie = CATEGORIES.find((c) => c.valeur === valeur);
-  return categorie ? categorie.libelle : valeur;
-}
 
 // Page publique du catalogue
 function Catalogue() {

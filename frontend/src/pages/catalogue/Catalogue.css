@@ -71,3 +71,10 @@
 .catalogue-ajout input {
   width: 70px;
 }
+
+.detail-photo {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 4px;
+}
