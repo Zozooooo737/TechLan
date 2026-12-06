@@ -23,8 +23,12 @@
 }
 
 .datatable-actions {
-  display: flex;
-  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.datatable-actions > * {
+  margin-right: 0.5rem;
+  vertical-align: middle;
 }
 
 .datatable-vide {
