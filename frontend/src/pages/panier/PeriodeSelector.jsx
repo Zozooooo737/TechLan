@@ -159,18 +159,44 @@ function PeriodeSelector() {
     setPeriode(null);
   }
 
+  const blocStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    whiteSpace: 'nowrap',
+  };
+
   return (
-    <div className="mb-4">
+    <div style={{ marginBottom: '16px', overflowX: 'auto' }}>
       <form
         onSubmit={gererSoumission}
-        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm"
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexWrap: 'nowrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          padding: '8px 12px',
+          border: '1px solid #cbd5e1',
+          borderRadius: '10px',
+          backgroundColor: '#ffffff',
+          width: 'fit-content',
+          minWidth: '100%',
+          boxSizing: 'border-box',
+        }}
       >
-        <div className="flex flex-1 flex-nowrap items-center divide-x divide-slate-200">
-          <div className="flex flex-1 items-center justify-between gap-2 px-3 py-1">
-            <label
-              htmlFor="periode-event"
-              className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-slate-500"
-            >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            flexWrap: 'nowrap',
+            alignItems: 'center',
+            gap: '16px',
+          }}
+        >
+          <div style={blocStyle}>
+            <label htmlFor="periode-event" style={{ fontSize: '13px', fontWeight: 600 }}>
               Event
             </label>
             <select
@@ -178,7 +204,7 @@ function PeriodeSelector() {
               value={selectedEventId}
               disabled={chargementEvents}
               onChange={gererChangementEvent}
-              className="border-0 bg-transparent text-sm font-medium text-slate-900 focus:outline-none"
+              style={{ padding: '4px 8px', fontSize: '13px' }}
             >
               <option value="">Choisir un event</option>
               {events.map((ev) => (
@@ -189,11 +215,8 @@ function PeriodeSelector() {
             </select>
           </div>
 
-          <div className="flex flex-1 items-center justify-between gap-2 px-3 py-1">
-            <label
-              htmlFor="periode-debut"
-              className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-slate-500"
-            >
+          <div style={blocStyle}>
+            <label htmlFor="periode-debut" style={{ fontSize: '13px', fontWeight: 600 }}>
               Début
             </label>
             <input
@@ -202,15 +225,12 @@ function PeriodeSelector() {
               value={dateDebut}
               disabled={modeEventActif}
               onChange={(e) => setDateDebut(e.target.value)}
-              className="border-0 bg-transparent text-sm font-medium text-slate-900 focus:outline-none disabled:opacity-50"
+              style={{ padding: '4px 8px', fontSize: '13px' }}
             />
           </div>
 
-          <div className="flex flex-1 items-center justify-between gap-2 px-3 py-1">
-            <label
-              htmlFor="periode-fin"
-              className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-slate-500"
-            >
+          <div style={blocStyle}>
+            <label htmlFor="periode-fin" style={{ fontSize: '13px', fontWeight: 600 }}>
               Fin
             </label>
             <input
@@ -219,15 +239,15 @@ function PeriodeSelector() {
               value={dateFin}
               disabled={modeEventActif}
               onChange={(e) => setDateFin(e.target.value)}
-              className="border-0 bg-transparent text-sm font-medium text-slate-900 focus:outline-none disabled:opacity-50"
+              style={{ padding: '4px 8px', fontSize: '13px' }}
             />
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 px-1">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
           <button
             type="submit"
-            className="whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+            style={{ padding: '6px 12px', fontSize: '13px', cursor: 'pointer' }}
           >
             Appliquer
           </button>
@@ -236,7 +256,7 @@ function PeriodeSelector() {
             <button
               type="button"
               onClick={reinitialiserPeriode}
-              className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              style={{ padding: '6px 12px', fontSize: '13px', cursor: 'pointer' }}
             >
               Effacer
             </button>
@@ -245,25 +265,19 @@ function PeriodeSelector() {
       </form>
 
       {erreurEvents && (
-        <p
-          role="alert"
-          className="mt-2 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700"
-        >
+        <p role="alert" style={{ marginTop: '8px', color: '#b91c1c', fontSize: '13px' }}>
           {erreurEvents}
         </p>
       )}
 
       {erreur && (
-        <p
-          role="alert"
-          className="mt-2 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700"
-        >
+        <p role="alert" style={{ marginTop: '8px', color: '#b91c1c', fontSize: '13px' }}>
           {erreur}
         </p>
       )}
 
       {message && !erreur && (
-        <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">
+        <p style={{ marginTop: '8px', color: '#047857', fontSize: '13px' }}>
           {message}
         </p>
       )}
