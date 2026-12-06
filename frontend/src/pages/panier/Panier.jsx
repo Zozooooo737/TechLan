@@ -1,7 +1,10 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api, { messageErreur } from '../../api/client';
+import '../../components/common/DataTable.css';
 import { CartContext } from '../../context/CartContext';
+import { formaterDate } from '../reservations/affichage';
+import './Panier.css';
 
 function Panier() {
   const navigate = useNavigate();
@@ -19,6 +22,7 @@ function Panier() {
   const [erreur, setErreur] = useState('');
   const [lignesRefusees, setLignesRefusees] = useState([]);
 
+  // Chargement des events disponibles pour l'affectation des lignes.
   useEffect(() => {
     let actif = true;
     setChargementEvents(true);
@@ -33,9 +37,9 @@ function Panier() {
         );
         setEvents(disponibles);
       })
-      .catch(() => {
+      .catch((err) => {
         if (!actif) return;
-        setEvents([]);
+        setErreur(messageErreur(err));
       })
       .finally(() => {
         if (actif) setChargementEvents(false);
@@ -74,6 +78,7 @@ function Panier() {
     });
   }
 
+  // Validation du panier et creation des reservations.
   async function gererValidation(e) {
     e.preventDefault();
     if (lignes.length === 0) return;
@@ -98,7 +103,7 @@ function Panier() {
 
   return (
     <div>
-      <div>
+      <div className="panier-entete">
         <h1>Mon panier</h1>
         {lignes.length > 0 && (
           <button type="button" onClick={vider} disabled={validationEnCours}>
@@ -107,10 +112,10 @@ function Panier() {
         )}
       </div>
 
-      {erreur && <p role="alert">{erreur}</p>}
+      {erreur && <p className="erreur">{erreur}</p>}
 
       {lignesRefusees.length > 0 && (
-        <div role="alert">
+        <div className="panier-refus" role="alert">
           <h2>Lignes refusées (disponibilité insuffisante)</h2>
           <ul>
             {lignesRefusees.map((refus, idx) => {
@@ -130,12 +135,12 @@ function Panier() {
 
       {lignes.length === 0 ? (
         <div>
-          <p>Votre panier est vide.</p>
+          <p className="datatable-vide">Votre panier est vide.</p>
           <Link to="/">Parcourir le catalogue</Link>
         </div>
       ) : (
         <form onSubmit={gererValidation}>
-          <table>
+          <table className="datatable">
             <thead>
               <tr>
                 <th>Matériel</th>
@@ -151,9 +156,15 @@ function Panier() {
                 const eventSelectionne = events.find(
                   (ev) => Number(ev.id) === Number(ligne.eventId)
                 );
+                const estRefusee = lignesRefusees.some(
+                  (r) => r.index === index
+                );
 
                 return (
-                  <tr key={`${ligne.equipmentId}-${index}`}>
+                  <tr
+                    key={`${ligne.equipmentId}-${index}`}
+                    className={estRefusee ? 'panier-ligne-refusee' : undefined}
+                  >
                     <td>
                       <Link to={`/materiels/${ligne.equipmentId}`}>
                         {ligne.nom || `Matériel #${ligne.equipmentId}`}
@@ -164,6 +175,7 @@ function Panier() {
                         type="number"
                         min="1"
                         required
+                        className="panier-quantite"
                         value={ligne.quantite}
                         onChange={(e) =>
                           modifierLigne(index, {
@@ -195,19 +207,21 @@ function Panier() {
                             <option value="">-- Choisir un event --</option>
                             {events.map((ev) => (
                               <option key={ev.id} value={ev.id}>
-                                {ev.nom} ({ev.dateDebut} au {ev.dateFin})
+                                {ev.nom} ({formaterDate(ev.dateDebut)} →{' '}
+                                {formaterDate(ev.dateFin)})
                               </option>
                             ))}
                           </select>
                           {eventSelectionne && (
                             <p>
-                              Dates imposées : {eventSelectionne.dateDebut} au{' '}
-                              {eventSelectionne.dateFin}
+                              Dates imposées :{' '}
+                              {formaterDate(eventSelectionne.dateDebut)} →{' '}
+                              {formaterDate(eventSelectionne.dateFin)}
                             </p>
                           )}
                         </div>
                       ) : (
-                        <div>
+                        <div className="panier-dates">
                           <input
                             type="date"
                             required
@@ -215,7 +229,7 @@ function Panier() {
                             onChange={(e) =>
                               modifierLigne(index, { dateDebut: e.target.value })
                             }
-                          />{' '}
+                          />
                           <input
                             type="date"
                             required
@@ -228,13 +242,15 @@ function Panier() {
                       )}
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        onClick={() => retirerLigne(index)}
-                        disabled={validationEnCours}
-                      >
-                        Retirer
-                      </button>
+                      <div className="datatable-actions">
+                        <button
+                          type="button"
+                          onClick={() => retirerLigne(index)}
+                          disabled={validationEnCours}
+                        >
+                          Retirer
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -242,7 +258,7 @@ function Panier() {
             </tbody>
           </table>
 
-          <div>
+          <div className="panier-pied">
             <button type="submit" disabled={validationEnCours}>
               {validationEnCours
                 ? 'Validation en cours...'

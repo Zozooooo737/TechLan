@@ -1,0 +1,19 @@
+.statut-a_venir {
+  background-color: #e1effe;
+  color: #1e429f;
+}
+
+.statut-en_cours {
+  background-color: #def7ec;
+  color: #03543f;
+}
+
+.statut-termine {
+  background-color: #f0f2f5;
+  color: #616e7c;
+}
+
+.statut-annule {
+  background-color: #fde8e8;
+  color: #9b1c1c;
+}

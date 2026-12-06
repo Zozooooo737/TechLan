@@ -1,0 +1,33 @@
+.panier-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panier-ligne-refusee {
+  background-color: #fde8e8;
+}
+
+.panier-refus {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.panier-pied {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+.panier-dates {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.panier-quantite {
+  width: 5rem;
+}
