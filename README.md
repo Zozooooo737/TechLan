@@ -3,12 +3,14 @@
 TechLAN permet à des particuliers et à des organisateurs d'événements gaming/cyber (LAN parties, hackathons, CTF) de réserver du matériel informatique : PC, souris, claviers, casques, écrans, consoles, matériel réseau.
 Un seul parcours de réservation : **catalogue → panier → validation**. Un event sert uniquement à figer la période des réservations.
 
+**Vidéo de démonstration** : https://youtu.be/AhIVbKn1TEw
+
 Projet du module **Dev Web**. Nous avons choisi le thème 3 : **location de matériel**.
 ### Groupe BIC-2
 
-- Enzo BOTTURA
-- Lenny MURRAY
-- Victor LAMOULINE
+- Enzo BOTTURA ([@Zozooooo737](https://github.com/Zozooooo737))
+- Lenny MURRAY ([@Bokitoto](https://github.com/Bokitoto))
+- Victor LAMOULINE ([@Viqtor78](https://github.com/Viqtor78))
 
 ## Stack
 
