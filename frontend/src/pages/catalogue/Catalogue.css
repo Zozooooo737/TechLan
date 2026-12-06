@@ -1,0 +1,80 @@
+/* Page catalogue */
+.catalogue-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.catalogue-filtres input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.catalogue-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.catalogue-carte {
+  margin-bottom: 0;
+}
+
+.catalogue-carte h2 {
+  margin: 0.25rem 0;
+  font-size: 1.1rem;
+}
+
+.catalogue-carte img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.catalogue-categorie {
+  margin: 0;
+  color: #616e7c;
+  font-size: 0.9rem;
+}
+
+.catalogue-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.catalogue-dispo {
+  font-weight: 600;
+  color: #03543f;
+}
+
+.catalogue-indispo {
+  font-weight: 600;
+  color: #9b1c1c;
+}
+
+.catalogue-info {
+  color: #616e7c;
+  font-size: 0.9rem;
+}
+
+.catalogue-ajout {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.catalogue-ajout input {
+  width: 70px;
+}
+
+.detail-photo {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 4px;
+}
