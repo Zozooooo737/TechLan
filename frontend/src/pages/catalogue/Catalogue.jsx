@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { messageErreur } from '../../api/client';
+import { AuthContext } from '../../context/AuthContext';
+import { CartContext } from '../../context/CartContext';
 import PeriodeSelector from '../panier/PeriodeSelector';
 import './Catalogue.css';
 
@@ -22,6 +24,8 @@ function libelleCategorie(valeur) {
 
 // Page publique du catalogue
 function Catalogue() {
+  const { user } = useContext(AuthContext);
+  const { periode, ajouterLigne } = useContext(CartContext);
   const [equipments, setEquipments] = useState([]);
   const [categorie, setCategorie] = useState('');
   const [texte, setTexte] = useState('');
@@ -30,6 +34,8 @@ function Catalogue() {
   const [nbPages, setNbPages] = useState(1);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+  const [quantites, setQuantites] = useState({});
+  const [message, setMessage] = useState('');
 
   // Chargement des matériels à chaque changement de filtre ou de page
   useEffect(() => {
@@ -38,7 +44,13 @@ function Catalogue() {
       setErreur('');
       try {
         const reponse = await api.get('/equipments', {
-          params: { categorie: categorie || undefined, search: search || undefined, page },
+          params: {
+            categorie: categorie || undefined,
+            search: search || undefined,
+            page,
+            dateDebut: periode ? periode.dateDebut : undefined,
+            dateFin: periode ? periode.dateFin : undefined,
+          },
         });
         setEquipments(reponse.data.equipments);
         setNbPages(reponse.data.nbPages);
@@ -49,7 +61,7 @@ function Catalogue() {
       }
     }
     charger();
-  }, [categorie, search, page]);
+  }, [categorie, search, page, periode]);
 
   // Nouvelle catégorie : retour à la page 1
   function changerCategorie(event) {
@@ -62,6 +74,51 @@ function Catalogue() {
     event.preventDefault();
     setSearch(texte.trim());
     setPage(1);
+  }
+
+  // Ajout d'un matériel au panier avec la période choisie
+  function ajouterAuPanier(equipment) {
+    const quantite = quantites[equipment.id] || 1;
+    if (quantite < 1 || quantite > equipment.disponible) {
+      setMessage('');
+      setErreur(`Choisis une quantité entre 1 et ${equipment.disponible}.`);
+      return;
+    }
+    setErreur('');
+    ajouterLigne({
+      equipmentId: equipment.id,
+      nom: equipment.nom,
+      quantite,
+      eventId: periode.eventId,
+      dateDebut: periode.dateDebut,
+      dateFin: periode.dateFin,
+    });
+    setMessage(`${quantite} × ${equipment.nom} ajouté(s) au panier.`);
+  }
+
+  // Réservation possible selon la connexion, la période et le disponible
+  function blocReservation(equipment) {
+    if (!user) {
+      return <p><Link to="/login">Connecte-toi pour réserver</Link></p>;
+    }
+    if (!periode) {
+      return <p className="catalogue-info">Choisis une période en haut de la page pour réserver.</p>;
+    }
+    if (equipment.disponible === 0) {
+      return <p className="catalogue-indispo">Indisponible sur cette période</p>;
+    }
+    return (
+      <div className="catalogue-ajout">
+        <input
+          type="number"
+          min="1"
+          max={equipment.disponible}
+          value={quantites[equipment.id] || 1}
+          onChange={(event) => setQuantites({ ...quantites, [equipment.id]: Number(event.target.value) })}
+        />
+        <button onClick={() => ajouterAuPanier(equipment)}>Ajouter au panier</button>
+      </div>
+    );
   }
 
   return (
@@ -87,6 +144,7 @@ function Catalogue() {
       </form>
 
       {erreur && <p className="erreur">{erreur}</p>}
+      {message && <p className="succes">{message}</p>}
 
       {/* Liste des matériels */}
       {chargement ? (
@@ -101,7 +159,14 @@ function Catalogue() {
               <h2>{equipment.nom}</h2>
               <p className="catalogue-categorie">{libelleCategorie(equipment.categorie)}</p>
               <p>{equipment.description}</p>
-              <p>{equipment.stock - equipment.enMaintenance} exemplaire(s) louable(s)</p>
+              {periode ? (
+                <p className="catalogue-dispo">
+                  {equipment.disponible} disponible(s) du {periode.dateDebut} au {periode.dateFin}
+                </p>
+              ) : (
+                <p>{equipment.stock - equipment.enMaintenance} exemplaire(s) louable(s)</p>
+              )}
+              {blocReservation(equipment)}
               <Link to={`/materiels/${equipment.id}`}>Voir le détail</Link>
             </div>
           ))}

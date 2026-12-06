@@ -46,3 +46,28 @@
   gap: 1rem;
   margin-top: 1.5rem;
 }
+
+.catalogue-dispo {
+  font-weight: 600;
+  color: #03543f;
+}
+
+.catalogue-indispo {
+  font-weight: 600;
+  color: #9b1c1c;
+}
+
+.catalogue-info {
+  color: #616e7c;
+  font-size: 0.9rem;
+}
+
+.catalogue-ajout {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.catalogue-ajout input {
+  width: 70px;
+}
