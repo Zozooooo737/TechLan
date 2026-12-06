@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import api from '../../api/client';
+import api, { messageErreur } from '../../api/client';
 import { CartContext } from '../../context/CartContext';
 
 function Panier() {
@@ -87,7 +87,7 @@ function Panier() {
       navigate('/reservations');
     } catch (err) {
       const data = err.response?.data;
-      setErreur(data?.message || 'Impossible de valider le panier.');
+      setErreur(messageErreur(err));
       if (Array.isArray(data?.erreurs)) {
         setLignesRefusees(data.erreurs);
       }
