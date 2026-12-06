@@ -1,161 +1,190 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../api/client';
+import api, { messageErreur } from '../../api/client';
 import ConfirmModal from '../../components/common/ConfirmModal';
+import DataTable from '../../components/common/DataTable';
+import { ligneEvent } from '../events/affichageEvents';
+import '../events/Events.css';
+import '../reservations/Reservations.css';
+
+// Colonnes affichees dans la table d'administration des events.
+const COLONNES = [
+  {
+    cle: 'nom',
+    titre: 'Nom',
+    rendu: (ligne) => <Link to={`/events/${ligne.id}`}>{ligne.nom}</Link>,
+  },
+  {
+    cle: 'organisateur',
+    titre: 'Organisateur',
+    rendu: (ligne) => (
+      <>
+        {ligne.organisateur}
+        <br />
+        <small>{ligne.email}</small>
+      </>
+    ),
+  },
+  { cle: 'periode', titre: 'Période' },
+  { cle: 'lieu', titre: 'Lieu' },
+  { cle: 'participants', titre: 'Participants' },
+  {
+    cle: 'libelleStatut',
+    titre: 'Statut',
+    rendu: (ligne) => (
+      <span className={`statut statut-${ligne.statut}`}>{ligne.libelleStatut}</span>
+    ),
+  },
+];
 
 function AdminEvents() {
   const [events, setEvents] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+  const [message, setMessage] = useState('');
   const [actionEnCours, setActionEnCours] = useState(false);
-  const [modale, setModale] = useState({
-    ouvert: false,
-    type: null,
-    event: null,
-  });
+  const [confirmation, setConfirmation] = useState(null);
 
-  async function chargerTousLesEvents() {
+  // Chargement de tous les events pour l'administration.
+  async function chargerEvents() {
     setChargement(true);
     setErreur('');
     try {
-      const res = await api.get('/events?all=true');
-      setEvents(res.data.events || []);
+      const res = await api.get('/events', { params: { all: true } });
+      const liste = Array.isArray(res.data?.events) ? res.data.events : [];
+      setEvents(liste.map(ligneEvent));
     } catch (err) {
-      setErreur(
-        err.response?.data?.message ||
-          'Impossible de charger la liste des events.'
-      );
+      setErreur(messageErreur(err));
     } finally {
       setChargement(false);
     }
   }
 
   useEffect(() => {
-    chargerTousLesEvents();
+    chargerEvents();
   }, []);
 
-  function ouvrirConfirmation(type, event) {
-    setModale({ ouvert: true, type, event });
-  }
-
-  function fermerConfirmation() {
-    if (actionEnCours) return;
-    setModale({ ouvert: false, type: null, event: null });
-  }
-
-  async function confirmerAction() {
-    if (!modale.event || !modale.type) return;
+  // Action d'annulation d'un event.
+  async function confirmerAnnulation(event) {
     setActionEnCours(true);
     setErreur('');
-
+    setMessage('');
     try {
-      if (modale.type === 'cancel') {
-        await api.patch(`/events/${modale.event.id}/cancel`);
-      } else if (modale.type === 'delete') {
-        await api.delete(`/events/${modale.event.id}`);
-      }
-      fermerConfirmation();
-      await chargerTousLesEvents();
+      await api.patch(`/events/${event.id}/annuler`);
+      setMessage('Event annulé.');
+      setConfirmation(null);
+      await chargerEvents();
     } catch (err) {
-      setErreur(err.response?.data?.message || "L'action a échoué.");
-      fermerConfirmation();
+      setErreur(messageErreur(err));
     } finally {
       setActionEnCours(false);
     }
   }
 
-  const estAnnulation = modale.type === 'cancel';
+  // Action de suppression d'un event.
+  async function confirmerSuppression(event) {
+    setActionEnCours(true);
+    setErreur('');
+    setMessage('');
+    try {
+      await api.delete(`/events/${event.id}`);
+      setMessage('Event supprimé.');
+      setConfirmation(null);
+      await chargerEvents();
+    } catch (err) {
+      setErreur(messageErreur(err));
+    } finally {
+      setActionEnCours(false);
+    }
+  }
+
+  // Ouverture de la modale de confirmation.
+  function demanderConfirmation(type, ligne) {
+    if (type === 'annuler') {
+      setConfirmation({
+        type: 'annuler',
+        ligne,
+        titre: 'Annuler l’event',
+        message:
+          'Confirmer l’annulation de cet event ? Les réservations confirmées liées seront annulées.',
+        texteConfirmer: 'Annuler l’event',
+      });
+      return;
+    }
+
+    setConfirmation({
+      type: 'supprimer',
+      ligne,
+      titre: 'Supprimer l’event',
+      message: 'Confirmer la suppression définitive de cet event ?',
+      texteConfirmer: 'Supprimer',
+    });
+  }
+
+  // Boutons et liens d'action par ligne.
+  function rendreActions(ligne) {
+    const peutAnnuler =
+      ligne.statut !== 'annule' && ligne.statut !== 'termine';
+
+    return (
+      <div className="datatable-actions">
+        <Link to={`/events/${ligne.id}`}>Détail</Link>
+        {peutAnnuler && (
+          <button
+            type="button"
+            onClick={() => demanderConfirmation('annuler', ligne)}
+            disabled={actionEnCours}
+          >
+            Annuler
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => demanderConfirmation('supprimer', ligne)}
+          disabled={actionEnCours}
+        >
+          Supprimer
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div>
       <h1>Administration des events</h1>
 
-      {erreur && <p role="alert">{erreur}</p>}
+      {erreur && <p className="erreur">{erreur}</p>}
+      {message && <p className="succes">{message}</p>}
 
       {chargement ? (
-        <p>Chargement des events...</p>
-      ) : events.length === 0 ? (
-        <p>Aucun event enregistré.</p>
+        <p>Chargement...</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Nom</th>
-              <th>Organisateur</th>
-              <th>Dates</th>
-              <th>Lieu</th>
-              <th>Participants</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {events.map((event) => {
-              const estAnnule = event.statut === 'annule';
-              const estTermine = event.statutCalcule === 'termine';
-
-              return (
-                <tr key={event.id}>
-                  <td>
-                    <Link to={`/events/${event.id}`}>{event.nom}</Link>
-                  </td>
-                  <td>
-                    {event.organisateur
-                      ? `${event.organisateur.prenom} ${event.organisateur.nom}`
-                      : `#${event.organisateurId}`}
-                  </td>
-                  <td>
-                    {event.dateDebut} au {event.dateFin}
-                  </td>
-                  <td>{event.lieu || '-'}</td>
-                  <td>{event.nbParticipants ?? '-'}</td>
-                  <td>{event.statutCalcule || event.statut}</td>
-                  <td>
-                    <Link to={`/events/${event.id}`}>Détail</Link>
-                    {!estAnnule && !estTermine && (
-                      <>
-                        {' '}
-                        <button
-                          type="button"
-                          onClick={() => ouvrirConfirmation('cancel', event)}
-                        >
-                          Annuler
-                        </button>
-                      </>
-                    )}
-                    {' '}
-                    <button
-                      type="button"
-                      onClick={() => ouvrirConfirmation('delete', event)}
-                    >
-                      Supprimer
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <DataTable
+          colonnes={COLONNES}
+          donnees={events}
+          recherche={['nom', 'organisateur', 'email', 'lieu', 'libelleStatut']}
+          actions={rendreActions}
+        />
       )}
 
-      <ConfirmModal
-        ouvert={modale.ouvert}
-        titre={estAnnulation ? "Annuler l'event" : "Supprimer l'event"}
-        message={
-          modale.event
-            ? estAnnulation
-              ? `Confirmer l'annulation de "${modale.event.nom}" ? Les réservations confirmées liées seront annulées.`
-              : `Confirmer la suppression définitive de "${modale.event.nom}" ?`
-            : ''
-        }
-        texteConfirmer={estAnnulation ? "Annuler l'event" : 'Supprimer'}
-        texteAnnuler="Retour"
-        onConfirm={confirmerAction}
-        onCancel={fermerConfirmation}
-        chargement={actionEnCours}
-      />
+      {confirmation && (
+        <ConfirmModal
+          ouvert={Boolean(confirmation)}
+          titre={confirmation.titre}
+          message={confirmation.message}
+          texteConfirmer={confirmation.texteConfirmer}
+          texteAnnuler="Retour"
+          onConfirm={() =>
+            confirmation.type === 'annuler'
+              ? confirmerAnnulation(confirmation.ligne)
+              : confirmerSuppression(confirmation.ligne)
+          }
+          onCancel={() => setConfirmation(null)}
+          chargement={actionEnCours}
+        />
+      )}
     </div>
   );
 }
 
-export default AdminEvents; 
+export default AdminEvents;
