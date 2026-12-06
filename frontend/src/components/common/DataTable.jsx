@@ -69,7 +69,11 @@ function DataTable({ colonnes, donnees, actions, recherche, parPage = 10 }) {
                     {colonne.rendu ? colonne.rendu(ligne) : ligne[colonne.cle]}
                   </td>
                 ))}
-                {actions && <td className="datatable-actions">{actions(ligne)}</td>}
+                {actions && (
+                  <td>
+                    <div className="datatable-actions">{actions(ligne)}</div>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
