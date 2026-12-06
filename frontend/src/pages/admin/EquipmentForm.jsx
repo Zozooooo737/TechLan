@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { messageErreur } from '../../api/client';
 import { CATEGORIES } from '../catalogue/categories';
+import StockMaintenance from './StockMaintenance';
 
 // Formulaire admin d'ajout ou de modification d'un matériel
 function EquipmentForm() {
@@ -146,6 +147,11 @@ function EquipmentForm() {
           {envoi ? 'Enregistrement...' : modification ? 'Enregistrer' : 'Ajouter le matériel'}
         </button>
       </form>
+
+      {/* Stock et maintenance en modification uniquement */}
+      {modification && (
+        <StockMaintenance equipmentId={id} stockInitial={form.stock} maintenanceInitial={form.enMaintenance} />
+      )}
     </div>
   );
 }
